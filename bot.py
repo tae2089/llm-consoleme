@@ -29,19 +29,19 @@ docs_mcp_tool = MCPToolkit(
 # 사용자별 Context가 담긴 Toolkit 생성
 scoped_toolkit = UnifiedAccessToolkit()
 
+def load_instructions(file_path="AGENTS.md"):
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:
+            return f.read()
+    except Exception as e:
+        print(f"Warning: Failed to load instructions from {file_path}: {e}")
+        return "You are a helpful AWS assistant."
+
 # Gemini Agent 설정
 agent = Agent(
     model=Gemini(id=os.getenv("GEMINI_MODEL"), api_key=os.getenv("GOOGLE_API_KEY")),
     description="AWS Policy Generator",
-    instructions=[
-        "1. **[필수]** 정확한 IAM Policy JSON을 작성하세요. 이때 JSON은 pretty print 된 형태로 작성하세요.",
-        "2. S3 관련 정책을 만들때에는 ListAllMyBuckets,ListBucket,GetObject 권한을 주세요. GetObject 권한은 항상 특정 bucket의 prefix를 지정해줘야 합니다. ListBucket은 condition을 줄 필요가 없습니다.",
-        "3. Lambda 관련 권한은 무조건 InvokeFunction 권한만 줄 수 있습니다. 또한, InvokeFunction 권한은 항상 특정 Lambda 함수들 대해 줄 수 있어야 합니다.",
-        "4. 마지막 response.content에는 IAM Policy JSON을 반환하지 말아주세요.",
-        "5. 작성된 JSON을 `process_access_request` 도구로 전달하세요.",
-        "6. 보안 판단은 하지 마세요.",
-        "7. Slack 링크 포맷(`<url|text>`)을 사용하세요.",
-    ],
+    instructions=load_instructions(),
     # tools=[docs_mcp_tool, scoped_toolkit],
     tools=[scoped_toolkit],
     markdown=True,
