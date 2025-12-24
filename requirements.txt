@@ -1,0 +1,8 @@
+agno
+google-generativeai
+slack_bolt
+slack_sdk
+boto3
+requests
+mcp
+python-dotenv
